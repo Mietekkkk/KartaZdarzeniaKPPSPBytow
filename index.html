@@ -1,1350 +1,1151 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Karta Zdarzenia IZZ – Elektroniczna karta zdarzenia</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karta Zdarzenia IZZ – KP PSP Bytów</title>
+  <style>
+    :root {
+      --primary: #b91c1c;
+      --primary-dark: #991b1b;
+      --primary-light: #fef2f2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --accent: #1e293b;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    }
 
-        /* Płynne animacje pojawiania się dynamicznych wierszy */
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .animate-row {
-            animation: slideDown 0.2s ease-out forwards;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
 
-        /* Style dedykowane do wydruku / zapisu jako PDF */
-        @media print {
-            body {
-                background-color: #ffffff !important;
-                color: #000000 !important;
-                font-size: 11pt;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            .card-section {
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-                break-inside: avoid;
-                margin-bottom: 12px !important;
-                padding: 12px !important;
-            }
-            header {
-                background: #991b1b !important;
-                color: #ffffff !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-                padding: 14px !important;
-            }
-            input, select, textarea {
-                border: 1px solid #94a3b8 !important;
-                background-color: #ffffff !important;
-                color: #000000 !important;
-            }
-        }
-    </style>
+    .container {
+      max-width: 820px;
+      margin: 0 auto 48px auto;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 24px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    header.app-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    header.app-header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .autosave-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .sub-label {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.05s;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary-light);
+    }
+
+    .btn-danger-sm {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-danger-sm:hover {
+      background-color: #fecaca;
+    }
+
+    .dynamic-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .zastep-grid {
+      grid-template-columns: 2fr 1fr 2fr auto;
+      align-items: end;
+    }
+
+    .sily-grid {
+      grid-template-columns: 2fr 1fr 2fr auto;
+      align-items: end;
+    }
+
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--accent);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      background: #e2e8f0;
+    }
+
+    .duration-pill {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+
+    .status-banner {
+      background-color: var(--success-bg);
+      border: 1px solid #bbf7d0;
+      color: var(--success);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .actions-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions-bar .btn {
+      padding: 14px;
+      font-size: 1rem;
+    }
+
+    /* Modal podsumowania */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 680px) {
+      .row-2,
+      .zastep-grid,
+      .sily-grid,
+      .actions-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .input-with-btn {
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .autosave-bar,
+      .btn,
+      .chip,
+      .actions-bar,
+      .status-banner,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #94a3b8;
+        break-inside: avoid;
+      }
+      header.app-header {
+        background: #ffffff;
+        color: #000000;
+        border: 2px solid #000000;
+        box-shadow: none;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col pb-12">
-
-    <!-- Pasek powiadomień Toast (zamiast alert()) -->
-    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
-
-    <!-- Nagłówek główny -->
-    <header class="bg-gradient-to-r from-[#991b1b] via-[#b91c1c] to-[#1e293b] text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-4xl mx-auto px-4 py-4 sm:py-5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
-                    🚒
-                </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
-                            Karta Zdarzenia IZZ
-                        </h1>
-                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/50 border border-white/20 text-red-100">
-                            KP PSP Bytów
-                        </span>
-                    </div>
-                    <p class="text-xs sm:text-sm text-red-100/90 font-medium mt-0.5">
-                        Elektroniczna karta zdarzenia
-                    </p>
-                </div>
-            </div>
-
-            <!-- Wskaźnik autozapisu roboczego -->
-            <div class="flex items-center gap-2 no-print">
-                <div id="autosave-badge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium bg-slate-900/40 border border-white/15 px-3 py-1.5 rounded-xl text-slate-100">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Zapis roboczy aktywny</span>
-                </div>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1>🚒 Karta Zdarzenia IZZ</h1>
+      <p>Elektroniczna karta zdarzenia – KP PSP Bytów</p>
     </header>
 
-    <!-- Główny kontener formularza -->
-    <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-5 sm:pt-7 flex-1 space-y-5">
-
-        <!-- Informacja pomocnicza o kopii roboczej -->
-        <div id="draft-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 shadow-sm no-print">
-            <div class="flex items-center gap-2.5">
-                <span class="text-lg">💾</span>
-                <span>Przywrócono niezakończoną wersję roboczą karty z pamięci urządzenia.</span>
-            </div>
-            <button type="button" onclick="hideDraftBanner()" class="text-amber-700 hover:text-amber-950 font-semibold px-2 py-1 rounded-lg hover:bg-amber-100 transition">
-                OK
-            </button>
-        </div>
-
-        <form id="izz-form" class="space-y-5" novalidate>
-
-            <!-- SEKCJA 1: Kierujący działaniami ratowniczymi -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">1</span>
-                    <h2 class="font-bold text-base sm:text-lg tracking-tight">Kierujący działaniami ratowniczymi</h2>
-                </div>
-                <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                    <div>
-                        <label for="kdr-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Imię i nazwisko <span class="text-red-600">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="kdr-name"
-                            name="kdrName"
-                            placeholder="Wpisz imię, nazwisko, JRG lub stopień."
-                            class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                        >
-                    </div>
-                    <div>
-                        <label for="kdr-role" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Wypełnia KZ z uprawnieniami <span class="text-red-600">*</span>
-                        </label>
-                        <select
-                            id="kdr-role"
-                            name="kdrRole"
-                            class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-3 text-sm sm:text-base text-slate-900 focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                        >
-                            <option value="">-- wybierz --</option>
-                            <option value="Dowódca zastępu">Dowódca zastępu</option>
-                            <option value="Kierujący działaniami ratowniczymi">Kierujący działaniami ratowniczymi</option>
-                            <option value="Oficer operacyjny">Oficer operacyjny</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKCJA 2: Kategoria zdarzenia -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">2</span>
-                    <h2 class="font-bold text-base sm:text-lg tracking-tight">Kategoria zdarzenia</h2>
-                </div>
-                <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                    <div>
-                        <label for="event-category" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Kategoria zdarzenia <span class="text-red-600">*</span>
-                        </label>
-                        <select
-                            id="event-category"
-                            name="eventCategory"
-                            onchange="handleCategoryChange()"
-                            class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-3 text-sm sm:text-base text-slate-900 focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                        >
-                            <option value="">-- wybierz --</option>
-                            <option value="Pożar">Pożar</option>
-                            <option value="Miejscowe zagrożenie">Miejscowe zagrożenie</option>
-                            <option value="Alarm fałszywy">Alarm fałszywy</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="event-size" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Wielkość zdarzenia <span class="text-red-600">*</span>
-                        </label>
-                        <select
-                            id="event-size"
-                            name="eventSize"
-                            disabled
-                            class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-3 text-sm sm:text-base text-slate-500 disabled:cursor-not-allowed focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                        >
-                            <option value="">-- wybierz kategorię --</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKCJA 3: Obsada zastępów -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">3</span>
-                        <h2 class="font-bold text-base sm:text-lg tracking-tight">Obsada zastępów</h2>
-                    </div>
-                    <div id="units-summary-badge" class="text-xs font-semibold bg-slate-700/90 border border-slate-600 px-3 py-1 rounded-xl text-slate-200">
-                        Zastępy: <span id="total-units-count" class="text-white font-bold">0</span> | Ratownicy: <span id="total-rescuers-count" class="text-white font-bold">0</span>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-6 space-y-4">
-                    <div id="units-container" class="space-y-3.5">
-                        <!-- Dynamiczne wiersze zastępów -->
-                    </div>
-
-                    <div id="units-empty-hint" class="text-center py-5 px-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-500 text-sm">
-                        Brak dodanych zastępów. Kliknij przycisk poniżej, aby dodać zastęp PSP lub OSP biorący udział w działaniach.
-                    </div>
-
-                    <div class="pt-1 no-print">
-                        <button
-                            type="button"
-                            onclick="addUnitRow()"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition cursor-pointer"
-                        >
-                            <span>➕ Dodaj zastęp</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKCJA 4: Siły i środki -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">4</span>
-                        <h2 class="font-bold text-base sm:text-lg tracking-tight">Siły i środki</h2>
-                    </div>
-                    <span class="text-xs text-slate-300 hidden sm:inline">Służby współdziałające oraz sprzęt</span>
-                </div>
-
-                <div class="p-4 sm:p-6 space-y-4">
-                    <div id="resources-container" class="space-y-3">
-                        <!-- Dynamiczne wiersze sił i środków -->
-                    </div>
-
-                    <div id="resources-empty-hint" class="text-center py-5 px-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-500 text-sm">
-                        Dodaj inne służby obecne na miejscu (np. Policja, ZRM, Pogotowie Energetyczne) lub użyty sprzęt specjalistyczny.
-                    </div>
-
-                    <div class="pt-1 no-print">
-                        <button
-                            type="button"
-                            onclick="addResourceRow()"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition cursor-pointer"
-                        >
-                            <span>➕ Dodaj siły i środek</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKCJA 5: Przebieg działań -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">5</span>
-                        <h2 class="font-bold text-base sm:text-lg tracking-tight">Przebieg działań</h2>
-                    </div>
-                    <div id="duration-badge" class="hidden text-xs font-semibold bg-emerald-600/90 text-white px-3 py-1 rounded-xl">
-                        Czas trwania: <span id="duration-text" class="font-bold">0 min</span>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-6 space-y-5">
-                    <!-- 5.1 Lokalizacja zdarzenia -->
-                    <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <label for="event-location" class="text-sm font-bold text-slate-800">
-                                1. 📍 Lokalizacja zdarzenia <span class="text-red-600">*</span>
-                            </label>
-                            <button
-                                type="button"
-                                id="btn-gps"
-                                onclick="fetchGpsLocation()"
-                                class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#991b1b] border border-red-200 font-semibold text-xs transition cursor-pointer"
-                            >
-                                <span>📍 Pobierz lokalizację GPS</span>
-                            </button>
-                        </div>
-                        <input
-                            type="text"
-                            id="event-location"
-                            name="eventLocation"
-                            placeholder="Miejscowość, ulica / numer posesji, gmina, droga / km lub współrzędne GPS"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                        >
-                        <div id="gps-link-wrapper" class="hidden text-xs text-slate-600 flex items-center gap-2 pt-0.5">
-                            <span>🗺️ Podgląd mapy:</span>
-                            <a id="gps-map-link" href="#" target="_blank" rel="noopener noreferrer" class="text-[#b91c1c] underline font-medium hover:text-red-800 break-all"></a>
-                        </div>
-                    </div>
-
-                    <!-- 5.2 Przybycie oraz 5.3 Zakończenie działań -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- 5.2 Przybycie -->
-                        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 space-y-2.5">
-                            <label for="arrival-time" class="block text-sm font-bold text-slate-800">
-                                2. Przybycie na miejsce zdarzenia <span class="text-red-600">*</span>
-                            </label>
-                            <input
-                                type="datetime-local"
-                                id="arrival-time"
-                                name="arrivalTime"
-                                onchange="calculateDuration()"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base text-slate-900 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                            >
-                            <button
-                                type="button"
-                                onclick="setCurrentTime('arrival-time')"
-                                class="no-print w-full py-2 px-3 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 active:scale-[0.99] text-slate-800 font-semibold text-xs transition cursor-pointer"
-                            >
-                                🕒 Ustaw aktualny czas
-                            </button>
-                        </div>
-
-                        <!-- 5.3 Zakończenie -->
-                        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 space-y-2.5">
-                            <label for="end-time" class="block text-sm font-bold text-slate-800">
-                                3. Zakończenie działań
-                            </label>
-                            <input
-                                type="datetime-local"
-                                id="end-time"
-                                name="endTime"
-                                onchange="calculateDuration()"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base text-slate-900 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                            >
-                            <button
-                                type="button"
-                                onclick="setCurrentTime('end-time')"
-                                class="no-print w-full py-2 px-3 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 active:scale-[0.99] text-slate-800 font-semibold text-xs transition cursor-pointer"
-                            >
-                                🕒 Ustaw aktualny czas
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEKCJA 6: Opis zdarzenia -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">6</span>
-                    <h2 class="font-bold text-base sm:text-lg tracking-tight">Opis zdarzenia</h2>
-                </div>
-                <div class="p-4 sm:p-6 space-y-3">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <label for="event-description" class="block text-sm font-semibold text-slate-700">
-                            Opis zdarzenia i przebiegu działań <span class="text-red-600">*</span>
-                        </label>
-                        <!-- Szybkie szablony wstawiania w terenie -->
-                        <div class="flex flex-wrap gap-1.5 no-print">
-                            <button type="button" onclick="insertTemplate('timestamp')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition cursor-pointer">
-                                + Godzina
-                            </button>
-                            <button type="button" onclick="insertTemplate('recon')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition cursor-pointer">
-                                + Rozpoznanie
-                            </button>
-                            <button type="button" onclick="insertTemplate('actions')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition cursor-pointer">
-                                + Działania
-                            </button>
-                            <button type="button" onclick="insertTemplate('handover')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition cursor-pointer">
-                                + Przekazanie
-                            </button>
-                        </div>
-                    </div>
-                    <textarea
-                        id="event-description"
-                        name="eventDescription"
-                        rows="6"
-                        placeholder="Opisz sytuację zastaną na miejscu zdarzenia, podjęte działania ratownicze, użyty sprzęt, osoby poszkodowane, ewentualne straty oraz sposób przekazania miejsca zdarzenia..."
-                        class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition leading-relaxed"
-                    ></textarea>
-                </div>
-            </section>
-
-            <!-- SEKCJA 7: Osoba sporządzająca kartę -->
-            <section class="card-section bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                <div class="bg-slate-800 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#b91c1c] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">7</span>
-                        <h2 class="font-bold text-base sm:text-lg tracking-tight">Osoba sporządzająca kartę</h2>
-                    </div>
-                    <button
-                        type="button"
-                        onclick="copyKdrToAuthor()"
-                        class="no-print text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 transition cursor-pointer"
-                    >
-                        📋 Kopiuj dane z KDR
-                    </button>
-                </div>
-                <div class="p-4 sm:p-6">
-                    <label for="author-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Imię i nazwisko <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="author-name"
-                        name="authorName"
-                        placeholder="Wpisz imię, nazwisko, JRG lub stopień."
-                        class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none transition"
-                    >
-                </div>
-            </section>
-
-            <!-- SEKCJA AKCJI NA DOLE STRONY -->
-            <section class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6 space-y-4 no-print">
-                <!-- Pasek statusu gotowości karty -->
-                <div id="readiness-status" class="rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2.5 bg-amber-50 border border-amber-200 text-amber-900 transition-colors">
-                    <span id="readiness-icon" class="text-base">⏳</span>
-                    <span id="readiness-text">Uzupełnij wymagane pola oznaczone gwiazdką (*), aby przygotować kartę IZZ.</span>
-                </div>
-
-                <!-- Przyciski główne -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <button
-                        type="button"
-                        onclick="openSummaryModal()"
-                        class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:from-[#991b1b] hover:to-[#7f1d1d] active:scale-[0.99] text-white font-bold text-base shadow-md shadow-red-900/20 flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
-                        <span>📨 Wyślij kartę IZZ</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onclick="openResetConfirmModal()"
-                        class="sm:w-auto py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-semibold text-sm border border-slate-300 flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
-                        <span>📄 Nowa karta</span>
-                    </button>
-                </div>
-            </section>
-
-        </form>
-    </main>
-
-    <!-- Stopka -->
-    <footer class="max-w-4xl w-full mx-auto px-4 pt-6 text-center text-xs text-slate-500 no-print">
-        Elektroniczna Karta Zdarzenia IZZ • Komenda Powiatowa Państwowej Straży Pożarnej w Bytowie
-    </footer>
-
-    <!-- MODAL PODSUMOWANIA I WYSYŁKI KARTY IZZ -->
-    <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-3 sm:p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-row">
-            <!-- Nagłówek modala -->
-            <div class="bg-gradient-to-r from-[#991b1b] to-[#1e293b] text-white px-5 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-xl">🚒</span>
-                    <div>
-                        <h3 class="font-bold text-base sm:text-lg leading-tight">Podsumowanie Karty Zdarzenia IZZ</h3>
-                        <p class="text-xs text-red-100">Gotowy raport do przekazania do SKKP / SWD</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSummaryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold transition cursor-pointer">
-                    ✕
-                </button>
-            </div>
-
-            <!-- Treść raportu -->
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-slate-50">
-                <div id="missing-fields-warning" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900">
-                    <strong>Uwaga:</strong> Nie wszystkie zalecane pola zostały wypełnione (<span id="missing-fields-list"></span>). Możesz mimo to skopiować lub wysłać kartę.
-                </div>
-
-                <div>
-                    <label for="generated-report-text" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Wygenerowana treść Karty Zdarzenia IZZ
-                    </label>
-                    <textarea
-                        id="generated-report-text"
-                        readonly
-                        rows="14"
-                        class="w-full rounded-xl border border-slate-300 bg-white p-3.5 font-mono text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none"
-                    ></textarea>
-                </div>
-            </div>
-
-            <!-- Przyciski akcji w modalu -->
-            <div class="p-4 sm:p-5 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <button
-                    type="button"
-                    onclick="copyReportToClipboard()"
-                    class="py-3 px-4 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
-                >
-                    <span>📋 Kopiuj do schowka</span>
-                </button>
-
-                <a
-                    id="mailto-link"
-                    href="#"
-                    class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition text-center"
-                >
-                    <span>✉️ Wyślij e-mailem</span>
-                </a>
-
-                <button
-                    type="button"
-                    onclick="printReport()"
-                    class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm border border-slate-300 flex items-center justify-center gap-2 transition cursor-pointer"
-                >
-                    <span>🖨️ Drukuj / PDF</span>
-                </button>
-            </div>
-        </div>
+    <div class="autosave-bar">
+      <span id="autosaveStatus">💾 Autozapis lokalny aktywny</span>
+      <span id="clockPreview"></span>
     </div>
 
-    <!-- MODAL POTWIERDZENIA NOWEJ KARTY (zamiast confirm()) -->
-    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-row">
-            <div class="p-5 sm:p-6 space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-red-100 text-[#b91c1c] flex items-center justify-center text-xl shrink-0">
-                        📄
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-lg text-slate-900">Rozpocząć nową kartę?</h3>
-                        <p class="text-sm text-slate-600 mt-0.5">Wszystkie wpisane dane oraz zapis roboczy z bieżącego zdarzenia zostaną wyczyszczone.</p>
-                    </div>
-                </div>
-                <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button
-                        type="button"
-                        onclick="closeResetConfirmModal()"
-                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
-                    >
-                        Anuluj
-                    </button>
-                    <button
-                        type="button"
-                        onclick="confirmResetForm()"
-                        class="px-4 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-sm shadow-sm transition cursor-pointer"
-                    >
-                        Tak, wyczyść kartę
-                    </button>
-                </div>
-            </div>
+    <!-- 1. Kierujący działaniami ratowniczymi -->
+    <section class="card">
+      <h2>1. Kierujący działaniami ratowniczymi</h2>
+      <div class="row-2">
+        <div class="form-group">
+          <label for="kdrName">Imię i nazwisko</label>
+          <input
+            type="text"
+            id="kdrName"
+            placeholder="Wpisz imię, nazwisko, JRG lub stopień."
+            autocomplete="off"
+          />
         </div>
+        <div class="form-group">
+          <label for="kdrRole">Wypełnia KZ z uprawnieniami</label>
+          <select id="kdrRole">
+            <option value="">-- wybierz --</option>
+            <option value="Dowódca zastępu">Dowódca zastępu</option>
+            <option value="Kierujący działaniami ratowniczymi">Kierujący działaniami ratowniczymi</option>
+            <option value="Oficer operacyjny">Oficer operacyjny</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Kategoria zdarzenia -->
+    <section class="card">
+      <h2>2. Kategoria zdarzenia</h2>
+      <div class="row-2">
+        <div class="form-group">
+          <label for="eventCategory">Kategoria zdarzenia</label>
+          <select id="eventCategory">
+            <option value="">-- wybierz --</option>
+            <option value="Pożar">Pożar</option>
+            <option value="Miejscowe zagrożenie">Miejscowe zagrożenie</option>
+            <option value="Alarm fałszywy">Alarm fałszywy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="eventSize">Wielkość zdarzenia</label>
+          <select id="eventSize">
+            <option value="">-- wybierz kategorię --</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Obsada zastępów -->
+    <section class="card">
+      <h2>
+        <span>3. Obsada zastępów</span>
+        <span class="badge" id="zastepySummary">0 zastępów • 0 ratowników</span>
+      </h2>
+      <div id="zastepyList"></div>
+      <button type="button" class="btn btn-outline" id="addZastepBtn">➕ Dodaj zastęp</button>
+    </section>
+
+    <!-- 4. Siły i środki -->
+    <section class="card">
+      <h2>
+        <span>4. Siły i środki</span>
+        <span class="badge" id="silySummary">0 pozycji</span>
+      </h2>
+      <div id="silyList"></div>
+      <button type="button" class="btn btn-outline" id="addSilyBtn">➕ Dodaj siły i środek</button>
+    </section>
+
+    <!-- 5. Przebieg działań -->
+    <section class="card">
+      <h2>5. Przebieg działań</h2>
+      <div class="form-group">
+        <label for="locationInput">1. 📍 Lokalizacja zdarzenia</label>
+        <div class="input-with-btn">
+          <input
+            type="text"
+            id="locationInput"
+            placeholder="Miejscowość, ulica, nr posesji / drogi lub współrzędne GPS"
+          />
+          <button type="button" class="btn btn-secondary" id="gpsBtn">📡 Pobierz GPS</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="arrivalTime">2. Przybycie na miejsce zdarzenia</label>
+          <div class="input-with-btn">
+            <input type="datetime-local" id="arrivalTime" />
+            <button type="button" class="btn btn-secondary" id="setArrivalNowBtn">Ustaw aktualny czas</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="endTime">3. Zakończenie działań</label>
+          <div class="input-with-btn">
+            <input type="datetime-local" id="endTime" />
+            <button type="button" class="btn btn-secondary" id="setEndNowBtn">Ustaw aktualny czas</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="durationDisplay" class="duration-pill" style="display: none;"></div>
+    </section>
+
+    <!-- 6. Opis zdarzenia -->
+    <section class="card">
+      <h2>6. Opis zdarzenia</h2>
+      <div class="form-group">
+        <label for="eventDescription">Opis zdarzenia i przebiegu działań</label>
+        <div class="template-chips">
+          <button type="button" class="chip" data-tpl="Po przybyciu na miejsce zdarzenia zastano ">+ Po przybyciu zastano...</button>
+          <button type="button" class="chip" data-tpl="Działania zastępów polegały na zabezpieczeniu miejsca zdarzenia, ">+ Działania polegały na...</button>
+          <button type="button" class="chip" data-tpl="Brak osób poszkodowanych. Miejsce zdarzenia przekazano ">+ Brak poszkodowanych...</button>
+          <button type="button" class="chip" data-tpl="Na miejscu obecny patrol Policji oraz ZRM. ">+ Policja i ZRM...</button>
+        </div>
+        <textarea
+          id="eventDescription"
+          placeholder="Opisz sytuację zastaną na miejscu, podjęte działania ratownicze, użyty sprzęt oraz komu przekazano miejsce zdarzenia..."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- 7. Osoba sporządzająca kartę -->
+    <section class="card">
+      <h2>7. Osoba sporządzająca kartę</h2>
+      <div class="form-group">
+        <label for="authorName">Imię i nazwisko</label>
+        <input
+          type="text"
+          id="authorName"
+          placeholder="Wpisz imię, nazwisko, JRG lub stopień."
+          autocomplete="off"
+        />
+      </div>
+    </section>
+
+    <div class="status-banner" id="readyBanner">
+      ✓ Karta IZZ została przygotowana do wysłania.
     </div>
 
-    <script>
-        // Słownik wielkości zdarzeń zgodny ze standardem SWD-ST / PSP
-        const EVENT_SIZES = {
-            "Pożar": [
-                "Mały (P/M)",
-                "Średni (P/Ś)",
-                "Duży (P/D)",
-                "Bardzo duży (P/BD)"
-            ],
-            "Miejscowe zagrożenie": [
-                "Małe (MZ/M)",
-                "Lokalne (MZ/L)",
-                "Średnie (MZ/Ś)",
-                "Duże (MZ/D)",
-                "Gigantyczne / klęska żywiołowa (MZ/G)"
-            ],
-            "Alarm fałszywy": [
-                "Złośliwy (AF/Z)",
-                "W dobrej wierze (AF/DW)",
-                "Z instalacji wykrywania (AF/IW)"
-            ]
-        };
+    <div class="actions-bar">
+      <button type="button" class="btn btn-primary" id="submitCardBtn">📨 Wyślij kartę IZZ</button>
+      <button type="button" class="btn btn-secondary" id="resetCardBtn">📄 Nowa karta</button>
+    </div>
+  </div>
 
-        // Sugestie sił i środków do szybkiego wyboru
-        const RESOURCE_SUGGESTIONS = [
-            "Policja",
-            "ZRM / Pogotowie Ratunkowe",
-            "Pogotowie Energetyczne",
-            "Pogotowie Gazowe",
-            "Pogotowie Wodociągowe",
-            "Zarząd Dróg / Służba Drogowa",
-            "Nadleśnictwo / Służba Leśna",
-            "WOPR",
-            "Zarządzanie Kryzysowe",
-            "Podnośnik / Drabina mechaniczna",
-            "Agregat prądotwórczy / Oddymiający",
-            "Sorbent / Neutralizator",
-            "Kamera termowizyjna / Detektor wielogazowy"
-        ];
+  <!-- Podgląd i eksport -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal">
+      <h3>📋 Podsumowanie Karty Zdarzenia IZZ</h3>
+      <div class="summary-box" id="summaryText"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="copySummaryBtn">📋 Kopiuj do schowka</button>
+        <button type="button" class="btn btn-outline" id="emailSummaryBtn">✉️ Wyślij e-mailem</button>
+        <button type="button" class="btn btn-secondary" id="printSummaryBtn">🖨️ Drukuj / PDF</button>
+        <button type="button" class="btn btn-secondary" id="closeModalBtn">Zamknij</button>
+      </div>
+    </div>
+  </div>
 
-        const STORAGE_KEY = "karta_zdarzenia_izz_bytow_draft_v1";
-        let unitCounter = 0;
-        let resourceCounter = 0;
+  <datalist id="silySuggestions">
+    <option value="Policja"></option>
+    <option value="Zespół Ratownictwa Medycznego (ZRM)"></option>
+    <option value="Pogotowie Energetyczne"></option>
+    <option value="Pogotowie Gazowe"></option>
+    <option value="Zarząd Dróg"></option>
+    <option value="Służba Leśna / Nadleśnictwo"></option>
+    <option value="Pomoc Drogowa"></option>
+    <option value="Grupa Operacyjna KP PSP Bytów"></option>
+    <option value="Prąd wody w natarciu (W-52)"></option>
+    <option value="Wentylator oddymiający"></option>
+    <option value="Sorbent / neutralizator"></option>
+    <option value="Narzędzia hydrauliczne"></option>
+    <option value="Pilarka spalinowa do drewna"></option>
+    <option value="Kamera termowizyjna"></option>
+    <option value="Detektor wielogazowy"></option>
+  </datalist>
 
-        // Inicjalizacja aplikacji po załadowaniu DOM
-        document.addEventListener("DOMContentLoaded", () => {
-            loadDraftFromStorage();
-            attachAutoSaveListeners();
-            updateUnitsSummary();
-            updateReadinessStatus();
+  <script>
+    const ZASTEPY = [
+      "GF 401-21",
+      "GF 401-22",
+      "GF 401-25",
+      "GF 401-43",
+      "GF 401-51",
+      "GF 401-59",
+      "GF 401-90",
+      "GF 402-21",
+      "GF 402-25",
+      "GF 402-26",
+      "GF 402-51",
+      "GF 402-63",
+      "GF 402-71",
+      "GF 402-90",
+      "GF 400-81",
+      "GF 400-90",
+      "GF 409-71",
+      "GF 409-73"
+    ];
+
+    const EVENT_SIZES = {
+      "Pożar": [
+        "Mały (P/M)",
+        "Średni (P/Ś)",
+        "Duży (P/D)",
+        "Bardzo duży (P/BD)"
+      ],
+      "Miejscowe zagrożenie": [
+        "Małe (MZ/M)",
+        "Lokalne (MZ/L)",
+        "Średnie (MZ/Ś)",
+        "Duże (MZ/D)",
+        "Gigantyczne lub klęska żywiołowa (MZ/G)"
+      ],
+      "Alarm fałszywy": [
+        "Złośliwy (AF/Z)",
+        "W dobrej wierze (AF/DW)",
+        "Z instalacji wykrywania (AF/IW)"
+      ]
+    };
+
+    const STORAGE_KEY = "karta_zdarzenia_izz_bytow_v1";
+
+    const state = {
+      kdrName: "",
+      kdrRole: "",
+      eventCategory: "",
+      eventSize: "",
+      zastepy: [],
+      sily: [],
+      location: "",
+      arrivalTime: "",
+      endTime: "",
+      description: "",
+      authorName: ""
+    };
+
+    // Elementy DOM
+    const kdrNameEl = document.getElementById("kdrName");
+    const kdrRoleEl = document.getElementById("kdrRole");
+    const eventCategoryEl = document.getElementById("eventCategory");
+    const eventSizeEl = document.getElementById("eventSize");
+    const zastepyListEl = document.getElementById("zastepyList");
+    const zastepySummaryEl = document.getElementById("zastepySummary");
+    const silyListEl = document.getElementById("silyList");
+    const silySummaryEl = document.getElementById("silySummary");
+    const locationInputEl = document.getElementById("locationInput");
+    const arrivalTimeEl = document.getElementById("arrivalTime");
+    const endTimeEl = document.getElementById("endTime");
+    const durationDisplayEl = document.getElementById("durationDisplay");
+    const eventDescriptionEl = document.getElementById("eventDescription");
+    const authorNameEl = document.getElementById("authorName");
+    const autosaveStatusEl = document.getElementById("autosaveStatus");
+
+    function saveState() {
+      state.kdrName = kdrNameEl.value;
+      state.kdrRole = kdrRoleEl.value;
+      state.eventCategory = eventCategoryEl.value;
+      state.eventSize = eventSizeEl.value;
+      state.location = locationInputEl.value;
+      state.arrivalTime = arrivalTimeEl.value;
+      state.endTime = endTimeEl.value;
+      state.description = eventDescriptionEl.value;
+      state.authorName = authorNameEl.value;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      autosaveStatusEl.textContent = `💾 Zapisano lokalnie (${now})`;
+      updateDuration();
+    }
+
+    function populateEventSizes(category, selectedSize = "") {
+      eventSizeEl.innerHTML = "";
+      const sizes = EVENT_SIZES[category];
+      if (!sizes) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "-- wybierz kategorię --";
+        eventSizeEl.appendChild(opt);
+        return;
+      }
+
+      const defaultOpt = document.createElement("option");
+      defaultOpt.value = "";
+      defaultOpt.textContent = "-- wybierz wielkość --";
+      eventSizeEl.appendChild(defaultOpt);
+
+      sizes.forEach((sz) => {
+        const opt = document.createElement("option");
+        opt.value = sz;
+        opt.textContent = sz;
+        if (sz === selectedSize) opt.selected = true;
+        eventSizeEl.appendChild(opt);
+      });
+    }
+
+    function renderZastepy() {
+      zastepyListEl.innerHTML = "";
+      let totalRescuers = 0;
+
+      state.zastepy.forEach((item, index) => {
+        totalRescuers += Number(item.count) || 0;
+
+        const row = document.createElement("div");
+        row.className = "dynamic-item zastep-grid";
+
+        // Wybór zastępu
+        const unitWrap = document.createElement("div");
+        const unitLabel = document.createElement("label");
+        unitLabel.textContent = `Zastęp #${index + 1}`;
+        const unitSelect = document.createElement("select");
+
+        const emptyOpt = document.createElement("option");
+        emptyOpt.value = "";
+        emptyOpt.textContent = "-- wybierz zastęp --";
+        unitSelect.appendChild(emptyOpt);
+
+        ZASTEPY.forEach((code) => {
+          const opt = document.createElement("option");
+          opt.value = code;
+          opt.textContent = code;
+          if (item.unit === code) opt.selected = true;
+          unitSelect.appendChild(opt);
         });
 
-        // Wyświetlanie estetycznych powiadomień Toast
-        function showToast(message, type = "info") {
-            const container = document.getElementById("toast-container");
-            const toast = document.createElement("div");
+        const customOpt = document.createElement("option");
+        customOpt.value = "__CUSTOM__";
+        customOpt.textContent = "Inny zastęp (wpisz ręcznie)...";
+        const isCustom = item.unit && !ZASTEPY.includes(item.unit);
+        if (isCustom) customOpt.selected = true;
+        unitSelect.appendChild(customOpt);
 
-            const styles = {
-                success: "bg-emerald-800 text-white border-emerald-600",
-                error: "bg-red-800 text-white border-red-600",
-                info: "bg-slate-800 text-white border-slate-600"
-            };
+        const customInput = document.createElement("input");
+        customInput.type = "text";
+        customInput.placeholder = "Wpisz kryptonim / numer zastępu (np. OSP...)";
+        customInput.style.marginTop = "6px";
+        customInput.style.display = isCustom ? "block" : "none";
+        customInput.value = isCustom ? item.unit : "";
 
-            toast.className = `${styles[type] || styles.info} border px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto animate-row`;
-            toast.innerHTML = `<span>${message}</span>`;
+        unitSelect.addEventListener("change", () => {
+          if (unitSelect.value === "__CUSTOM__") {
+            customInput.style.display = "block";
+            customInput.focus();
+            state.zastepy[index].unit = customInput.value;
+          } else {
+            customInput.style.display = "none";
+            state.zastepy[index].unit = unitSelect.value;
+          }
+          saveState();
+        });
 
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = "0";
-                toast.style.transition = "opacity 0.25s ease";
-                setTimeout(() => toast.remove(), 250);
-            }, 3200);
+        customInput.addEventListener("input", () => {
+          state.zastepy[index].unit = customInput.value;
+          saveState();
+        });
+
+        unitWrap.appendChild(unitLabel);
+        unitWrap.appendChild(unitSelect);
+        unitWrap.appendChild(customInput);
+
+        // Liczba ratowników
+        const countWrap = document.createElement("div");
+        const countLabel = document.createElement("label");
+        countLabel.textContent = "Obsada (os.)";
+        const countInput = document.createElement("input");
+        countInput.type = "number";
+        countInput.min = "1";
+        countInput.max = "20";
+        countInput.value = item.count || 4;
+        countInput.addEventListener("input", () => {
+          state.zastepy[index].count = Number(countInput.value) || 0;
+          updateZastepyBadge();
+          saveState();
+        });
+        countWrap.appendChild(countLabel);
+        countWrap.appendChild(countInput);
+
+        // Dowódca zastępu
+        const cmdWrap = document.createElement("div");
+        const cmdLabel = document.createElement("label");
+        cmdLabel.textContent = "Dowódca zastępu (opcjonalnie)";
+        const cmdInput = document.createElement("input");
+        cmdInput.type = "text";
+        cmdInput.placeholder = "Stopień, imię i nazwisko";
+        cmdInput.value = item.commander || "";
+        cmdInput.addEventListener("input", () => {
+          state.zastepy[index].commander = cmdInput.value;
+          saveState();
+        });
+        cmdWrap.appendChild(cmdLabel);
+        cmdWrap.appendChild(cmdInput);
+
+        // Usuń
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger-sm";
+        delBtn.textContent = "🗑️ Usuń";
+        delBtn.addEventListener("click", () => {
+          state.zastepy.splice(index, 1);
+          renderZastepy();
+          saveState();
+        });
+
+        row.appendChild(unitWrap);
+        row.appendChild(countWrap);
+        row.appendChild(cmdWrap);
+        row.appendChild(delBtn);
+        zastepyListEl.appendChild(row);
+      });
+
+      updateZastepyBadge();
+    }
+
+    function updateZastepyBadge() {
+      const count = state.zastepy.length;
+      const rescuers = state.zastepy.reduce((acc, z) => acc + (Number(z.count) || 0), 0);
+      zastepySummaryEl.textContent = `${count} ${count === 1 ? "zastęp" : count >= 2 && count <= 4 ? "zastępy" : "zastępów"} • ${rescuers} ratowników`;
+    }
+
+    function renderSily() {
+      silyListEl.innerHTML = "";
+
+      state.sily.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "dynamic-item sily-grid";
+
+        const nameWrap = document.createElement("div");
+        const nameLabel = document.createElement("label");
+        nameLabel.textContent = `Służba / środek #${index + 1}`;
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.setAttribute("list", "silySuggestions");
+        nameInput.placeholder = "Np. Policja, ZRM, Prąd wody W-52...";
+        nameInput.value = item.name || "";
+        nameInput.addEventListener("input", () => {
+          state.sily[index].name = nameInput.value;
+          saveState();
+        });
+        nameWrap.appendChild(nameLabel);
+        nameWrap.appendChild(nameInput);
+
+        const qtyWrap = document.createElement("div");
+        const qtyLabel = document.createElement("label");
+        qtyLabel.textContent = "Ilość";
+        const qtyInput = document.createElement("input");
+        qtyInput.type = "number";
+        qtyInput.min = "1";
+        qtyInput.value = item.qty || 1;
+        qtyInput.addEventListener("input", () => {
+          state.sily[index].qty = Number(qtyInput.value) || 1;
+          saveState();
+        });
+        qtyWrap.appendChild(qtyLabel);
+        qtyWrap.appendChild(qtyInput);
+
+        const noteWrap = document.createElement("div");
+        const noteLabel = document.createElement("label");
+        noteLabel.textContent = "Uwagi / numer patrolu";
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.placeholder = "Dodatkowe informacje";
+        noteInput.value = item.note || "";
+        noteInput.addEventListener("input", () => {
+          state.sily[index].note = noteInput.value;
+          saveState();
+        });
+        noteWrap.appendChild(noteLabel);
+        noteWrap.appendChild(noteInput);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger-sm";
+        delBtn.textContent = "🗑️ Usuń";
+        delBtn.addEventListener("click", () => {
+          state.sily.splice(index, 1);
+          renderSily();
+          saveState();
+        });
+
+        row.appendChild(nameWrap);
+        row.appendChild(qtyWrap);
+        row.appendChild(noteWrap);
+        row.appendChild(delBtn);
+        silyListEl.appendChild(row);
+      });
+
+      const n = state.sily.length;
+      silySummaryEl.textContent = `${n} ${n === 1 ? "pozycja" : n >= 2 && n <= 4 ? "pozycje" : "pozycji"}`;
+    }
+
+    function getLocalDateTimeString(date = new Date()) {
+      const pad = (num) => String(num).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function updateDuration() {
+      if (!arrivalTimeEl.value || !endTimeEl.value) {
+        durationDisplayEl.style.display = "none";
+        return;
+      }
+      const start = new Date(arrivalTimeEl.value);
+      const end = new Date(endTimeEl.value);
+      const diffMs = end - start;
+
+      if (isNaN(diffMs)) {
+        durationDisplayEl.style.display = "none";
+        return;
+      }
+
+      durationDisplayEl.style.display = "inline-block";
+      if (diffMs < 0) {
+        durationDisplayEl.textContent = "⚠️ Czas zakończenia jest wcześniejszy niż czas przybycia.";
+        return;
+      }
+
+      const totalMinutes = Math.floor(diffMs / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      durationDisplayEl.textContent = `⏱️ Czas trwania działań na miejscu: ${hours} godz. ${mins} min (${totalMinutes} min)`;
+    }
+
+    function buildSummaryReport() {
+      const formatDt = (val) => (val ? val.replace("T", " ") : "nie podano");
+      const totalRescuers = state.zastepy.reduce((acc, z) => acc + (Number(z.count) || 0), 0);
+
+      const zastepyLines =
+        state.zastepy.length > 0
+          ? state.zastepy
+              .map(
+                (z, i) =>
+                  `  ${i + 1}. ${z.unit || "(nie wybrano)"} – obsada: ${z.count || 0} os.${z.commander ? ` (d-ca: ${z.commander})` : ""}`
+              )
+              .join("\n")
+          : "  Brak dodanych zastępów";
+
+      const silyLines =
+        state.sily.length > 0
+          ? state.sily
+              .map((s, i) => `  ${i + 1}. ${s.name || "(nie podano)"} (ilość: ${s.qty || 1})${s.note ? ` – ${s.note}` : ""}`)
+              .join("\n")
+          : "  Brak dodatkowych sił i środków";
+
+      return [
+        "=== KARTA ZDARZENIA IZZ – KP PSP BYTÓW ===",
+        "",
+        "1. KIERUJĄCY DZIAŁANIAMI RATOWNICZYMI:",
+        `   Imię i nazwisko: ${state.kdrName || "nie podano"}`,
+        `   Uprawnienia: ${state.kdrRole || "nie wybrano"}`,
+        "",
+        "2. KATEGORIA ZDARZENIA:",
+        `   Rodzaj: ${state.eventCategory || "nie wybrano"}`,
+        `   Wielkość: ${state.eventSize || "nie wybrano"}`,
+        "",
+        `3. OBSADA ZASTĘPÓW (łącznie: ${state.zastepy.length} zast., ${totalRescuers} rat.):`,
+        zastepyLines,
+        "",
+        "4. SIŁY I ŚRODKI:",
+        silyLines,
+        "",
+        "5. PRZEBIEG DZIAŁAŃ:",
+        `   Lokalizacja: ${state.location || "nie podano"}`,
+        `   Przybycie na miejsce: ${formatDt(state.arrivalTime)}`,
+        `   Zakończenie działań: ${formatDt(state.endTime)}`,
+        "",
+        "6. OPIS ZDARZENIA I PRZEBIEGU DZIAŁAŃ:",
+        state.description || "Brak opisu.",
+        "",
+        "7. OSOBA SPORZĄDZAJĄCA KARTĘ:",
+        `   ${state.authorName || "nie podano"}`
+      ].join("\n");
+    }
+
+    // Zdarzenia formularza
+    [kdrNameEl, kdrRoleEl, eventSizeEl, locationInputEl, arrivalTimeEl, endTimeEl, eventDescriptionEl, authorNameEl].forEach(
+      (el) => {
+        el.addEventListener("input", saveState);
+        el.addEventListener("change", saveState);
+      }
+    );
+
+    eventCategoryEl.addEventListener("change", () => {
+      populateEventSizes(eventCategoryEl.value);
+      saveState();
+    });
+
+    document.getElementById("addZastepBtn").addEventListener("click", () => {
+      state.zastepy.push({ unit: "", count: 4, commander: "" });
+      renderZastepy();
+      saveState();
+    });
+
+    document.getElementById("addSilyBtn").addEventListener("click", () => {
+      state.sily.push({ name: "", qty: 1, note: "" });
+      renderSily();
+      saveState();
+    });
+
+    document.getElementById("setArrivalNowBtn").addEventListener("click", () => {
+      arrivalTimeEl.value = getLocalDateTimeString();
+      saveState();
+    });
+
+    document.getElementById("setEndNowBtn").addEventListener("click", () => {
+      endTimeEl.value = getLocalDateTimeString();
+      saveState();
+    });
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("Twoja przeglądarka nie obsługuje geolokalizacji GPS.");
+        return;
+      }
+      const btn = document.getElementById("gpsBtn");
+      btn.textContent = "⏳ Pobieranie...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          const coords = `${lat}, ${lon}`;
+          locationInputEl.value = locationInputEl.value ? `${locationInputEl.value} (GPS: ${coords})` : `GPS: ${coords}`;
+          btn.textContent = "📡 Pobierz GPS";
+          saveState();
+        },
+        () => {
+          alert("Nie udało się pobrać lokalizacji GPS. Sprawdź uprawnienia przeglądarki.");
+          btn.textContent = "📡 Pobierz GPS";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const text = chip.getAttribute("data-tpl");
+        const current = eventDescriptionEl.value;
+        eventDescriptionEl.value = current ? `${current.trimEnd()} ${text}` : text;
+        eventDescriptionEl.focus();
+        saveState();
+      });
+    });
+
+    // Modal i wysyłka
+    const summaryModalEl = document.getElementById("summaryModal");
+    const summaryTextEl = document.getElementById("summaryText");
+
+    document.getElementById("submitCardBtn").addEventListener("click", () => {
+      saveState();
+      summaryTextEl.textContent = buildSummaryReport();
+      summaryModalEl.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      summaryModalEl.classList.remove("open");
+    });
+
+    summaryModalEl.addEventListener("click", (e) => {
+      if (e.target === summaryModalEl) summaryModalEl.classList.remove("open");
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryTextEl.textContent);
+        const btn = document.getElementById("copySummaryBtn");
+        btn.textContent = "✅ Skopiowano!";
+        setTimeout(() => (btn.textContent = "📋 Kopiuj do schowka"), 2000);
+      } catch {
+        alert("Nie udało się skopiować automatycznie. Zaznacz tekst i skopiuj ręcznie (Ctrl+C).");
+      }
+    });
+
+    document.getElementById("emailSummaryBtn").addEventListener("click", () => {
+      const subject = encodeURIComponent(
+        `Karta Zdarzenia IZZ – ${state.eventCategory || "Zdarzenie"} – ${state.location || "KP PSP Bytów"}`
+      );
+      const body = encodeURIComponent(summaryTextEl.textContent);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById("printSummaryBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("resetCardBtn").addEventListener("click", () => {
+      if (!confirm("Czy na pewno wyczyścić formularz i rozpocząć nową kartę zdarzenia?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(state, {
+        kdrName: "",
+        kdrRole: "",
+        eventCategory: "",
+        eventSize: "",
+        zastepy: [],
+        sily: [],
+        location: "",
+        arrivalTime: "",
+        endTime: "",
+        description: "",
+        authorName: ""
+      });
+      loadIntoDOM();
+      saveState();
+    });
+
+    function loadIntoDOM() {
+      kdrNameEl.value = state.kdrName || "";
+      kdrRoleEl.value = state.kdrRole || "";
+      eventCategoryEl.value = state.eventCategory || "";
+      populateEventSizes(state.eventCategory, state.eventSize);
+      locationInputEl.value = state.location || "";
+      arrivalTimeEl.value = state.arrivalTime || "";
+      endTimeEl.value = state.endTime || "";
+      eventDescriptionEl.value = state.description || "";
+      authorNameEl.value = state.authorName || "";
+      renderZastepy();
+      renderSily();
+      updateDuration();
+    }
+
+    // Inicjalizacja z localStorage
+    (function init() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
         }
-
-        // Dynamiczna aktualizacja listy "Wielkość zdarzenia" po zmianie kategorii
-        function handleCategoryChange(preselectedSize = "") {
-            const categorySelect = document.getElementById("event-category");
-            const sizeSelect = document.getElementById("event-size");
-            const selectedCategory = categorySelect.value;
-
-            sizeSelect.innerHTML = "";
-
-            if (!selectedCategory || !EVENT_SIZES[selectedCategory]) {
-                const defaultOpt = document.createElement("option");
-                defaultOpt.value = "";
-                defaultOpt.textContent = "-- wybierz kategorię --";
-                sizeSelect.appendChild(defaultOpt);
-                sizeSelect.disabled = true;
-                sizeSelect.classList.add("bg-slate-100", "text-slate-500");
-                sizeSelect.classList.remove("bg-slate-50/60", "text-slate-900");
-            } else {
-                const placeholderOpt = document.createElement("option");
-                placeholderOpt.value = "";
-                placeholderOpt.textContent = "-- wybierz wielkość --";
-                sizeSelect.appendChild(placeholderOpt);
-
-                EVENT_SIZES[selectedCategory].forEach(sizeLabel => {
-                    const opt = document.createElement("option");
-                    opt.value = sizeLabel;
-                    opt.textContent = sizeLabel;
-                    if (sizeLabel === preselectedSize) {
-                        opt.selected = true;
-                    }
-                    sizeSelect.appendChild(opt);
-                });
-
-                sizeSelect.disabled = false;
-                sizeSelect.classList.remove("bg-slate-100", "text-slate-500");
-                sizeSelect.classList.add("bg-slate-50/60", "text-slate-900");
-            }
-
-            saveDraftToStorage();
-            updateReadinessStatus();
-        }
-
-        // Dodawanie wiersza zastępu w Sekcji 3
-        function addUnitRow(data = {}) {
-            unitCounter++;
-            const container = document.getElementById("units-container");
-            const emptyHint = document.getElementById("units-empty-hint");
-            emptyHint.classList.add("hidden");
-
-            const rowId = `unit-row-${unitCounter}`;
-            const row = document.createElement("div");
-            row.id = rowId;
-            row.className = "unit-item animate-row bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3 relative";
-
-            row.innerHTML = `
-                <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#991b1b] unit-index-label">
-                        🚒 Zastęp #${container.children.length + 1}
-                    </span>
-                    <button
-                        type="button"
-                        onclick="removeUnitRow('${rowId}')"
-                        class="no-print text-xs font-semibold text-slate-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer"
-                        title="Usuń zastęp"
-                    >
-                        🗑️ Usuń
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <div class="sm:col-span-5">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kryptonim / numer operacyjny *</label>
-                        <input
-                            type="text"
-                            data-field="callsign"
-                            value="${escapeHtml(data.callsign || "")}"
-                            placeholder="np. 411[G]21 lub OSP Bytów"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                        >
-                    </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Liczba ratowników</label>
-                        <input
-                            type="number"
-                            min="1"
-                            max="20"
-                            data-field="crewCount"
-                            value="${escapeHtml(data.crewCount || "")}"
-                            placeholder="np. 6"
-                            oninput="updateUnitsSummary()"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                        >
-                    </div>
-                    <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Dowódca zastępu</label>
-                        <input
-                            type="text"
-                            data-field="commander"
-                            value="${escapeHtml(data.commander || "")}"
-                            placeholder="Stopień, imię i nazwisko"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                        >
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kierowca / skład osobowy zastępu (opcjonalnie)</label>
-                    <input
-                        type="text"
-                        data-field="members"
-                        value="${escapeHtml(data.members || "")}"
-                        placeholder="np. Kierowca: kowalski J., Ratownicy: Nowak A., Wiśniewski P."
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                    >
-                </div>
-            `;
-
-            container.appendChild(row);
-            renumberUnits();
-            updateUnitsSummary();
-            saveDraftToStorage();
-        }
-
-        function removeUnitRow(rowId) {
-            const row = document.getElementById(rowId);
-            if (row) {
-                row.remove();
-            }
-            const container = document.getElementById("units-container");
-            if (container.children.length === 0) {
-                document.getElementById("units-empty-hint").classList.remove("hidden");
-            }
-            renumberUnits();
-            updateUnitsSummary();
-            saveDraftToStorage();
-        }
-
-        function renumberUnits() {
-            const labels = document.querySelectorAll(".unit-index-label");
-            labels.forEach((el, idx) => {
-                el.textContent = `🚒 Zastęp #${idx + 1}`;
-            });
-        }
-
-        function updateUnitsSummary() {
-            const rows = document.querySelectorAll(".unit-item");
-            let totalRescuers = 0;
-
-            rows.forEach(row => {
-                const countVal = parseInt(row.querySelector('[data-field="crewCount"]').value, 10);
-                if (!isNaN(countVal) && countVal > 0) {
-                    totalRescuers += countVal;
-                }
-            });
-
-            document.getElementById("total-units-count").textContent = rows.length;
-            document.getElementById("total-rescuers-count").textContent = totalRescuers;
-        }
-
-        // Dodawanie wiersza sił i środków w Sekcji 4
-        function addResourceRow(data = {}) {
-            resourceCounter++;
-            const container = document.getElementById("resources-container");
-            const emptyHint = document.getElementById("resources-empty-hint");
-            emptyHint.classList.add("hidden");
-
-            const rowId = `resource-row-${resourceCounter}`;
-            const datalistId = `resource-list-${resourceCounter}`;
-
-            const optionsHtml = RESOURCE_SUGGESTIONS.map(item => `<option value="${item}"></option>`).join("");
-
-            const row = document.createElement("div");
-            row.id = rowId;
-            row.className = "resource-item animate-row bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5";
-
-            row.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600 resource-index-label">
-                        Pozycja #${container.children.length + 1}
-                    </span>
-                    <button
-                        type="button"
-                        onclick="removeResourceRow('${rowId}')"
-                        class="no-print text-xs font-semibold text-slate-500 hover:text-red-700 px-2 py-0.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
-                    >
-                        🗑️ Usuń
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div class="sm:col-span-6">
-                        <input
-                            type="text"
-                            list="${datalistId}"
-                            data-field="name"
-                            value="${escapeHtml(data.name || "")}"
-                            placeholder="Wybierz z listy lub wpisz służbę / sprzęt..."
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                        >
-                        <datalist id="${datalistId}">
-                            ${optionsHtml}
-                        </datalist>
-                    </div>
-                    <div class="sm:col-span-6">
-                        <input
-                            type="text"
-                            data-field="details"
-                            value="${escapeHtml(data.details || "")}"
-                            placeholder="Nr rej. / kryptonim / godz. przybycia / uwagi"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#b91c1c] focus:ring-2 focus:ring-red-500/20 outline-none"
-                        >
-                    </div>
-                </div>
-            `;
-
-            container.appendChild(row);
-            renumberResources();
-            saveDraftToStorage();
-        }
-
-        function removeResourceRow(rowId) {
-            const row = document.getElementById(rowId);
-            if (row) {
-                row.remove();
-            }
-            const container = document.getElementById("resources-container");
-            if (container.children.length === 0) {
-                document.getElementById("resources-empty-hint").classList.remove("hidden");
-            }
-            renumberResources();
-            saveDraftToStorage();
-        }
-
-        function renumberResources() {
-            const labels = document.querySelectorAll(".resource-index-label");
-            labels.forEach((el, idx) => {
-                el.textContent = `Pozycja #${idx + 1}`;
-            });
-        }
-
-        // Pobieranie lokalizacji GPS z Geolocation API
-        function fetchGpsLocation() {
-            const btn = document.getElementById("btn-gps");
-            const locationInput = document.getElementById("event-location");
-            const mapWrapper = document.getElementById("gps-link-wrapper");
-            const mapLink = document.getElementById("gps-map-link");
-
-            if (!navigator.geolocation) {
-                showToast("Twoja przeglądarka nie obsługuje lokalizacji GPS.", "error");
-                return;
-            }
-
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<span>⏳ Pobieranie GPS...</span>`;
-
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const lat = position.coords.latitude.toFixed(6);
-                    const lng = position.coords.longitude.toFixed(6);
-                    const coordsStr = `GPS: ${lat}, ${lng}`;
-                    const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-
-                    const currentVal = locationInput.value.trim();
-                    if (!currentVal) {
-                        locationInput.value = coordsStr;
-                    } else if (!currentVal.includes("GPS:")) {
-                        locationInput.value = `${currentVal} (${coordsStr})`;
-                    } else {
-                        locationInput.value = currentVal.replace(/GPS:\s*[-0-9.]+,\s*[-0-9.]+/, coordsStr);
-                    }
-
-                    mapLink.href = googleMapsUrl;
-                    mapLink.textContent = googleMapsUrl;
-                    mapWrapper.classList.remove("hidden");
-
-                    btn.disabled = false;
-                    btn.innerHTML = originalText;
-                    showToast("Pobrano współrzędne GPS!", "success");
-                    saveDraftToStorage();
-                    updateReadinessStatus();
-                },
-                (error) => {
-                    btn.disabled = false;
-                    btn.innerHTML = originalText;
-
-                    let errMsg = "Nie udało się pobrać lokalizacji GPS.";
-                    if (error.code === error.PERMISSION_DENIED) {
-                        errMsg = "Brak zgody na dostęp do lokalizacji w przeglądarce.";
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        errMsg = "Sygnał GPS jest obecnie niedostępny.";
-                    } else if (error.code === error.TIMEOUT) {
-                        errMsg = "Przekroczono czas oczekiwania na sygnał GPS.";
-                    }
-                    showToast(errMsg, "error");
-                },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                }
-            );
-        }
-
-        // Ustawianie aktualnego czasu w polach datetime-local
-        function setCurrentTime(inputId) {
-            const input = document.getElementById(inputId);
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, "0");
-            const day = String(now.getDate()).padStart(2, "0");
-            const hours = String(now.getHours()).padStart(2, "0");
-            const minutes = String(now.getMinutes()).padStart(2, "0");
-
-            input.value = `${year}-${month}-${day}T${hours}:${minutes}`;
-            calculateDuration();
-            saveDraftToStorage();
-            updateReadinessStatus();
-            showToast("Ustawiono bieżącą datę i godzinę.", "info");
-        }
-
-        // Obliczanie czasu trwania interwencji
-        function calculateDuration() {
-            const arrivalVal = document.getElementById("arrival-time").value;
-            const endVal = document.getElementById("end-time").value;
-            const badge = document.getElementById("duration-badge");
-            const textEl = document.getElementById("duration-text");
-
-            if (!arrivalVal || !endVal) {
-                badge.classList.add("hidden");
-                return "";
-            }
-
-            const start = new Date(arrivalVal);
-            const end = new Date(endVal);
-            const diffMs = end - start;
-
-            if (isNaN(diffMs) || diffMs < 0) {
-                badge.classList.remove("hidden", "bg-emerald-600/90");
-                badge.classList.add("bg-amber-600");
-                textEl.textContent = "Błędny zakres czasu";
-                return "";
-            }
-
-            const totalMinutes = Math.floor(diffMs / 60000);
-            const hours = Math.floor(totalMinutes / 60);
-            const minutes = totalMinutes % 60;
-
-            const formatted = hours > 0 ? `${hours} godz. ${minutes} min` : `${minutes} min`;
-            badge.classList.remove("hidden", "bg-amber-600");
-            badge.classList.add("bg-emerald-600/90");
-            textEl.textContent = formatted;
-            return formatted;
-        }
-
-        // Szybkie szablony w opisie zdarzenia
-        function insertTemplate(type) {
-            const textarea = document.getElementById("event-description");
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-            const templates = {
-                timestamp: `[${timeStr}] `,
-                recon: `\nROZPOZNANIE: Po przybyciu na miejsce zdarzenia stwierdzono `,
-                actions: `\nPODJĘTE DZIAŁANIA: Działania zastępów polegały na zabezpieczeniu miejsca zdarzenia, `,
-                handover: `\nPRZEKAZANIE: Miejsce zdarzenia przekazano pisemnie `
-            };
-
-            const textToInsert = templates[type] || "";
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const current = textarea.value;
-
-            textarea.value = current.substring(0, start) + textToInsert + current.substring(end);
-            textarea.focus();
-            textarea.selectionStart = textarea.selectionEnd = start + textToInsert.length;
-
-            saveDraftToStorage();
-            updateReadinessStatus();
-        }
-
-        // Kopiowanie danych KDR do osoby sporządzającej kartę
-        function copyKdrToAuthor() {
-            const kdrName = document.getElementById("kdr-name").value.trim();
-            if (!kdrName) {
-                showToast("Najpierw uzupełnij pole Kierującego działaniami w sekcji 1.", "error");
-                return;
-            }
-            document.getElementById("author-name").value = kdrName;
-            saveDraftToStorage();
-            updateReadinessStatus();
-            showToast("Skopiowano dane KDR do osoby sporządzającej kartę.", "success");
-        }
-
-        // Walidacja podstawowych pól i aktualizacja statusu gotowości karty
-        function getMissingRequiredFields() {
-            const missing = [];
-            if (!document.getElementById("kdr-name").value.trim()) missing.push("Imię i nazwisko KDR");
-            if (!document.getElementById("kdr-role").value) missing.push("Uprawnienia KZ");
-            if (!document.getElementById("event-category").value) missing.push("Kategoria zdarzenia");
-            if (!document.getElementById("event-size").value) missing.push("Wielkość zdarzenia");
-            if (!document.getElementById("event-location").value.trim()) missing.push("Lokalizacja zdarzenia");
-            if (!document.getElementById("arrival-time").value) missing.push("Czas przybycia");
-            if (!document.getElementById("event-description").value.trim()) missing.push("Opis zdarzenia");
-            if (!document.getElementById("author-name").value.trim()) missing.push("Osoba sporządzająca kartę");
-            return missing;
-        }
-
-        function updateReadinessStatus() {
-            const missing = getMissingRequiredFields();
-            const statusBox = document.getElementById("readiness-status");
-            const iconEl = document.getElementById("readiness-icon");
-            const textEl = document.getElementById("readiness-text");
-
-            if (missing.length === 0) {
-                statusBox.className = "rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900 transition-colors";
-                iconEl.textContent = "✓";
-                textEl.textContent = "✓ Karta IZZ została przygotowana do wysłania.";
-            } else {
-                statusBox.className = "rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2.5 bg-amber-50 border border-amber-200 text-amber-900 transition-colors";
-                iconEl.textContent = "⏳";
-                textEl.textContent = `Do pełnej gotowości karty brakuje: ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? ` (+${missing.length - 3})` : ""}.`;
-            }
-        }
-
-        // Formatowanie daty i godziny z datetime-local na czytelny format PL
-        function formatDateTimePL(dtVal) {
-            if (!dtVal) return "Nie podano";
-            const [datePart, timePart] = dtVal.split("T");
-            if (!datePart || !timePart) return dtVal;
-            const [y, m, d] = datePart.split("-");
-            return `${d}.${m}.${y} r., godz. ${timePart}`;
-        }
-
-        // Generowanie sformatowanego tekstu raportu Karty Zdarzenia IZZ
-        function buildFormattedReport() {
-            const kdrName = document.getElementById("kdr-name").value.trim() || "Nie podano";
-            const kdrRole = document.getElementById("kdr-role").value || "Nie podano";
-            const category = document.getElementById("event-category").value || "Nie podano";
-            const size = document.getElementById("event-size").value || "Nie podano";
-            const location = document.getElementById("event-location").value.trim() || "Nie podano";
-            const arrival = formatDateTimePL(document.getElementById("arrival-time").value);
-            const end = formatDateTimePL(document.getElementById("end-time").value);
-            const duration = calculateDuration();
-            const description = document.getElementById("event-description").value.trim() || "Brak opisu";
-            const author = document.getElementById("author-name").value.trim() || "Nie podano";
-
-            // Zastępy
-            const unitRows = document.querySelectorAll(".unit-item");
-            let unitsText = "Brak wpisanych zastępów";
-            if (unitRows.length > 0) {
-                const lines = [];
-                unitRows.forEach((row, index) => {
-                    const callsign = row.querySelector('[data-field="callsign"]').value.trim() || "Zastęp bez nazwy";
-                    const crew = row.querySelector('[data-field="crewCount"]').value.trim();
-                    const commander = row.querySelector('[data-field="commander"]').value.trim();
-                    const members = row.querySelector('[data-field="members"]').value.trim();
-
-                    let line = `  ${index + 1}. ${callsign}`;
-                    if (crew) line += ` (obsada: ${crew} rat.)`;
-                    if (commander) line += ` | Dowódca: ${commander}`;
-                    if (members) line += `\n     Skład: ${members}`;
-                    lines.push(line);
-                });
-                const totalUnits = document.getElementById("total-units-count").textContent;
-                const totalRescuers = document.getElementById("total-rescuers-count").textContent;
-                unitsText = `${lines.join("\n")}\n  Łącznie: ${totalUnits} zastęp(ów), ${totalRescuers} ratowników`;
-            }
-
-            // Siły i środki
-            const resourceRows = document.querySelectorAll(".resource-item");
-            let resourcesText = "Brak dodatkowych sił i środków";
-            if (resourceRows.length > 0) {
-                const lines = [];
-                resourceRows.forEach((row, index) => {
-                    const name = row.querySelector('[data-field="name"]').value.trim();
-                    const details = row.querySelector('[data-field="details"]').value.trim();
-                    if (name || details) {
-                        lines.push(`  ${index + 1}. ${name || "Pozycja"}${details ? ` – ${details}` : ""}`);
-                    }
-                });
-                if (lines.length > 0) {
-                    resourcesText = lines.join("\n");
-                }
-            }
-
-            return [
-                "====================================================",
-                "ELEKTRONICZNA KARTA ZDARZENIA IZZ – KP PSP BYTÓW",
-                "====================================================",
-                "",
-                "1. KIERUJĄCY DZIAŁANIAMI RATOWNICZYMI",
-                `   Imię i nazwisko: ${kdrName}`,
-                `   Uprawnienia KZ:  ${kdrRole}`,
-                "",
-                "2. KATEGORIA ZDARZENIA",
-                `   Kategoria: ${category}`,
-                `   Wielkość:  ${size}`,
-                "",
-                "3. OBSADA ZASTĘPÓW",
-                unitsText,
-                "",
-                "4. SIŁY I ŚRODKI",
-                resourcesText,
-                "",
-                "5. PRZEBIEG DZIAŁAŃ",
-                `   1. Lokalizacja zdarzenia: ${location}`,
-                `   2. Przybycie na miejsce:   ${arrival}`,
-                `   3. Zakończenie działań:   ${end}${duration ? ` (Czas trwania: ${duration})` : ""}`,
-                "",
-                "6. OPIS ZDARZENIA",
-                description,
-                "",
-                "7. OSOBA SPORZĄDZAJĄCA KARTĘ",
-                `   Imię i nazwisko: ${author}`,
-                "===================================================="
-            ].join("\n");
-        }
-
-        // Otwieranie modala podsumowania karty IZZ
-        function openSummaryModal() {
-            const reportText = buildFormattedReport();
-            const reportTextarea = document.getElementById("generated-report-text");
-            reportTextarea.value = reportText;
-
-            const missing = getMissingRequiredFields();
-            const warningBox = document.getElementById("missing-fields-warning");
-            const missingListEl = document.getElementById("missing-fields-list");
-
-            if (missing.length > 0) {
-                missingListEl.textContent = missing.join(", ");
-                warningBox.classList.remove("hidden");
-            } else {
-                warningBox.classList.add("hidden");
-            }
-
-            // Przygotowanie linku mailto
-            const category = document.getElementById("event-category").value || "Zdarzenie";
-            const location = document.getElementById("event-location").value.trim() || "KP PSP Bytów";
-            const subject = encodeURIComponent(`Karta Zdarzenia IZZ – ${category} (${location})`);
-            const body = encodeURIComponent(reportText);
-            document.getElementById("mailto-link").href = `mailto:?subject=${subject}&body=${body}`;
-
-            const modal = document.getElementById("summary-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function closeSummaryModal() {
-            const modal = document.getElementById("summary-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        // Kopiowanie raportu do schowka przy użyciu document.execCommand('copy')
-        function copyReportToClipboard() {
-            const textarea = document.getElementById("generated-report-text");
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-
-            try {
-                const successful = document.execCommand("copy");
-                if (successful) {
-                    showToast("Skopiowano Kartę Zdarzenia IZZ do schowka!", "success");
-                } else {
-                    showToast("Nie udało się skopiować automatycznie. Zaznacz tekst ręcznie.", "error");
-                }
-            } catch (err) {
-                showToast("Błąd podczas kopiowania tekstu.", "error");
-            }
-        }
-
-        // Drukowanie / eksport PDF
-        function printReport() {
-            closeSummaryModal();
-            setTimeout(() => {
-                window.print();
-            }, 150);
-        }
-
-        // Obsługa modala czyszczenia formularza (Nowa karta)
-        function openResetConfirmModal() {
-            const modal = document.getElementById("reset-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function closeResetConfirmModal() {
-            const modal = document.getElementById("reset-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function confirmResetForm() {
-            document.getElementById("izz-form").reset();
-            handleCategoryChange("");
-
-            document.getElementById("units-container").innerHTML = "";
-            document.getElementById("units-empty-hint").classList.remove("hidden");
-            updateUnitsSummary();
-
-            document.getElementById("resources-container").innerHTML = "";
-            document.getElementById("resources-empty-hint").classList.remove("hidden");
-
-            document.getElementById("gps-link-wrapper").classList.add("hidden");
-            document.getElementById("duration-badge").classList.add("hidden");
-            document.getElementById("draft-banner").classList.add("hidden");
-
-            localStorage.removeItem(STORAGE_KEY);
-            updateReadinessStatus();
-            closeResetConfirmModal();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            showToast("Utworzono czystą Kartę Zdarzenia IZZ.", "success");
-        }
-
-        // Zapis i odczyt kopii roboczej w localStorage
-        function attachAutoSaveListeners() {
-            const form = document.getElementById("izz-form");
-            form.addEventListener("input", () => {
-                saveDraftToStorage();
-                updateReadinessStatus();
-            });
-            form.addEventListener("change", () => {
-                saveDraftToStorage();
-                updateReadinessStatus();
-            });
-        }
-
-        function saveDraftToStorage() {
-            try {
-                const units = [];
-                document.querySelectorAll(".unit-item").forEach(row => {
-                    units.push({
-                        callsign: row.querySelector('[data-field="callsign"]').value,
-                        crewCount: row.querySelector('[data-field="crewCount"]').value,
-                        commander: row.querySelector('[data-field="commander"]').value,
-                        members: row.querySelector('[data-field="members"]').value
-                    });
-                });
-
-                const resources = [];
-                document.querySelectorAll(".resource-item").forEach(row => {
-                    resources.push({
-                        name: row.querySelector('[data-field="name"]').value,
-                        details: row.querySelector('[data-field="details"]').value
-                    });
-                });
-
-                const draft = {
-                    kdrName: document.getElementById("kdr-name").value,
-                    kdrRole: document.getElementById("kdr-role").value,
-                    eventCategory: document.getElementById("event-category").value,
-                    eventSize: document.getElementById("event-size").value,
-                    eventLocation: document.getElementById("event-location").value,
-                    arrivalTime: document.getElementById("arrival-time").value,
-                    endTime: document.getElementById("end-time").value,
-                    eventDescription: document.getElementById("event-description").value,
-                    authorName: document.getElementById("author-name").value,
-                    units,
-                    resources
-                };
-
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-            } catch (e) {
-                // Ignoruj błędy localStorage w trybie prywatnym
-            }
-        }
-
-        function loadDraftFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-
-                const draft = JSON.parse(raw);
-                if (!draft) return;
-
-                const hasAnyData = Boolean(
-                    draft.kdrName || draft.kdrRole || draft.eventCategory ||
-                    draft.eventLocation || draft.arrivalTime || draft.endTime ||
-                    draft.eventDescription || draft.authorName ||
-                    (draft.units && draft.units.length > 0) ||
-                    (draft.resources && draft.resources.length > 0)
-                );
-
-                if (!hasAnyData) return;
-
-                document.getElementById("kdr-name").value = draft.kdrName || "";
-                document.getElementById("kdr-role").value = draft.kdrRole || "";
-                document.getElementById("event-category").value = draft.eventCategory || "";
-                handleCategoryChange(draft.eventSize || "");
-
-                document.getElementById("event-location").value = draft.eventLocation || "";
-                document.getElementById("arrival-time").value = draft.arrivalTime || "";
-                document.getElementById("end-time").value = draft.endTime || "";
-                document.getElementById("event-description").value = draft.eventDescription || "";
-                document.getElementById("author-name").value = draft.authorName || "";
-
-                if (Array.isArray(draft.units)) {
-                    draft.units.forEach(u => addUnitRow(u));
-                }
-
-                if (Array.isArray(draft.resources)) {
-                    draft.resources.forEach(r => addResourceRow(r));
-                }
-
-                calculateDuration();
-                document.getElementById("draft-banner").classList.remove("hidden");
-            } catch (e) {
-                console.error("Błąd odczytu wersji roboczej:", e);
-            }
-        }
-
-        function hideDraftBanner() {
-            document.getElementById("draft-banner").classList.add("hidden");
-        }
-
-        // Proste zabezpieczenie przed wstrzyknięciem HTML przy odtwarzaniu pól z pamięci
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-    </script>
+      } catch (e) {
+        console.warn("Błąd odczytu zapisu lokalnego:", e);
+      }
+      loadIntoDOM();
+
+      setInterval(() => {
+        const now = new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("clockPreview").textContent = `🕒 ${now}`;
+      }, 1000);
+    })();
+  </script>
 </body>
 </html>
